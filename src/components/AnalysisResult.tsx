@@ -2,6 +2,12 @@ import { AlertCircle, CheckCircle, Info } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 
 interface AnalysisResultProps {
@@ -91,12 +97,40 @@ export const AnalysisResult = ({ result, isAnalyzing }: AnalysisResultProps) => 
 
       {!isBenign && (
         <div className="flex flex-col sm:flex-row gap-3 pt-2">
-          <Button
-            className="flex-1"
-            onClick={() => window.open("https://www.doctolib.fr/dermatologue", "_blank")}
-          >
-            Prise de RDV
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button className="flex-1">
+                Prise de RDV
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="w-56">
+              <DropdownMenuItem
+                onClick={() => window.open("https://www.doctolib.fr/dermatologue", "_blank")}
+              >
+                Doctolib
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => window.open("https://www.maiia.com/dermatologue-et-venerologue/75001-PARIS", "_blank")}
+              >
+                Maia
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => window.open("https://www.keldoc.com/dermatologue/paris", "_blank")}
+              >
+                Keldoc
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => window.open("https://allodocteur.fr/rechercher", "_blank")}
+              >
+                RDVMedicaux
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => window.open("https://www.pagesjaunes.fr/annuaire/chercherlespros?quoiqui=dermatologue&ou=paris", "_blank")}
+              >
+                PagesJaunes
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
           <Button
             variant="secondary"
             className="flex-1"
