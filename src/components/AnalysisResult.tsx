@@ -1,6 +1,7 @@
 import { AlertCircle, CheckCircle, Info } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 interface AnalysisResultProps {
@@ -87,6 +88,24 @@ export const AnalysisResult = ({ result, isAnalyzing }: AnalysisResultProps) => 
           </div>
         </div>
       </div>
+
+      {!isBenign && (
+        <div className="flex flex-col sm:flex-row gap-3 pt-2">
+          <Button
+            className="flex-1"
+            onClick={() => window.open("https://www.doctolib.fr/dermatologue", "_blank")}
+          >
+            Prise de RDV
+          </Button>
+          <Button
+            variant="secondary"
+            className="flex-1"
+            onClick={() => window.open("https://www.google.com/maps/search/dermatologue+près+de+moi", "_blank")}
+          >
+            Voir dermatologue dans la région
+          </Button>
+        </div>
+      )}
     </Card>
   );
 };
