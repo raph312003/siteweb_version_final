@@ -4,7 +4,7 @@ import { AnalysisResult } from "@/components/AnalysisResult";
 import { Button } from "@/components/ui/button";
 import { Sparkles } from "lucide-react";
 import { toast } from "sonner";
-import dermatologyBg from "@/assets/dermatology-bg.jpg";
+
 
 const Index = () => {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -40,17 +40,8 @@ const Index = () => {
 
   return (
     <div className="min-h-screen relative">
-      {/* Background Image */}
-      <div 
-        className="fixed inset-0 z-0"
-        style={{
-          backgroundImage: `url(${dermatologyBg})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          backgroundAttachment: 'fixed',
-        }}
-      >
-        <div className="absolute inset-0 bg-background/85 backdrop-blur-sm" />
+      {/* Background Gradient */}
+      <div className="fixed inset-0 z-0 bg-gradient-to-br from-primary/10 via-background to-accent/10">
       </div>
 
       {/* Header */}
