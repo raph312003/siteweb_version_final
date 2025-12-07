@@ -1,8 +1,9 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { ImageUpload } from "@/components/ImageUpload";
 import { AnalysisResult } from "@/components/AnalysisResult";
 import { Button } from "@/components/ui/button";
-import { Sparkles } from "lucide-react";
+import { Sparkles, LogIn, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 
 
@@ -46,13 +47,31 @@ const Index = () => {
 
       {/* Header */}
       <header className="relative z-10 border-b border-border/50 bg-card/80 backdrop-blur-md">
-        <div className="container mx-auto px-4 py-6">
-          <h1 className="text-2xl font-bold text-foreground">
-            Analyse de Grains de Beauté
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Détection assistée par intelligence artificielle
-          </p>
+        <div className="container mx-auto px-4 py-6 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <div className="flex gap-2">
+              <Button asChild variant="outline" size="sm">
+                <Link to="/login">
+                  <LogIn className="w-4 h-4 mr-2" />
+                  Se connecter
+                </Link>
+              </Button>
+              <Button asChild size="sm">
+                <Link to="/signup">
+                  <UserPlus className="w-4 h-4 mr-2" />
+                  S'inscrire
+                </Link>
+              </Button>
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold text-foreground">
+                Analyse de Grains de Beauté
+              </h1>
+              <p className="text-sm text-muted-foreground mt-1">
+                Détection assistée par intelligence artificielle
+              </p>
+            </div>
+          </div>
         </div>
       </header>
 
