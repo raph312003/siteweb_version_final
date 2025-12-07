@@ -4,6 +4,7 @@ import { AnalysisResult } from "@/components/AnalysisResult";
 import { Button } from "@/components/ui/button";
 import { Sparkles } from "lucide-react";
 import { toast } from "sonner";
+import dermatologyBg from "@/assets/dermatology-bg.jpg";
 
 const Index = () => {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -38,9 +39,22 @@ const Index = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen relative">
+      {/* Background Image */}
+      <div 
+        className="fixed inset-0 z-0"
+        style={{
+          backgroundImage: `url(${dermatologyBg})`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundAttachment: 'fixed',
+        }}
+      >
+        <div className="absolute inset-0 bg-background/85 backdrop-blur-sm" />
+      </div>
+
       {/* Header */}
-      <header className="border-b border-border bg-card">
+      <header className="relative z-10 border-b border-border/50 bg-card/80 backdrop-blur-md">
         <div className="container mx-auto px-4 py-6">
           <h1 className="text-2xl font-bold text-foreground">
             Analyse de Grains de Beauté
@@ -52,7 +66,7 @@ const Index = () => {
       </header>
 
       {/* Main Content */}
-      <main className="container mx-auto px-4 py-12 space-y-8">
+      <main className="relative z-10 container mx-auto px-4 py-12 space-y-8">
         <div className="max-w-4xl mx-auto space-y-8">
           {/* Upload Section */}
           <section className="space-y-4">
@@ -147,7 +161,7 @@ const Index = () => {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-border mt-16">
+      <footer className="relative z-10 border-t border-border/50 mt-16 bg-card/80 backdrop-blur-md">
         <div className="container mx-auto px-4 py-8">
           <p className="text-center text-sm text-muted-foreground">
             ⚠️ Cet outil est destiné à un usage informatif uniquement et ne
