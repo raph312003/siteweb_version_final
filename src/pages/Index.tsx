@@ -1,51 +1,144 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ImageUpload } from "@/components/ImageUpload";
 import { AnalysisResult } from "@/components/AnalysisResult";
+import { AnalysisHistory } from "@/components/AnalysisHistory";
 import { Button } from "@/components/ui/button";
-import { Sparkles, LogIn, UserPlus } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Sparkles, LogIn, UserPlus, LogOut, Crown, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
+import { useAuth } from "@/hooks/useAuth";
+import { useAnalysisHistory } from "@/hooks/useAnalysisHistory";
+import { analyzeBasic, analyzeAdvanced, fileToBase64 } from "@/services/analysisApi";
 
+type BasicResult = {
+  type: "basic";
+  diagnosis: "benign" | "malignant";
+  confidence: number;
+};
+
+type AdvancedResult = {
+  type: "advanced";
+  pathology: string;
+  confidence: number;
+};
+
+type AnalysisResultType = BasicResult | AdvancedResult;
 
 const Index = () => {
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const [result, setResult] = useState<{
-    diagnosis: "benign" | "malignant";
-    confidence: number;
-  } | null>(null);
+  const { user, profile, loading: authLoading, signOut } = useAuth();
+  const {
+    history,
+    loading: historyLoading,
+    isPremium,
+    canAnalyze,
+    remainingAnalyses,
+    addToHistory,
+    clearHistory,
+  } = useAnalysisHistory();
 
-  const handleImageSelect = (file: File) => {
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [result, setResult] = useState<AnalysisResultType | null>(null);
+
+  const handleImageSelect = async (file: File) => {
     setSelectedFile(file);
     setResult(null);
+    
+    // Create preview URL
+    const previewUrl = URL.createObjectURL(file);
+    setImagePreviewUrl(previewUrl);
   };
 
   const handleAnalyze = async () => {
     if (!selectedFile) return;
 
+    if (!canAnalyze) {
+      toast.error("Limite atteinte. Connectez-vous pour continuer.");
+      return;
+    }
+
     setIsAnalyzing(true);
-    
-    // Simulation de l'analyse (à remplacer par l'appel au modèle Python)
-    setTimeout(() => {
-      // Résultat de démonstration aléatoire
-      const mockResult = {
-        diagnosis: Math.random() > 0.7 ? "malignant" : "benign" as "benign" | "malignant",
-        confidence: 0.7 + Math.random() * 0.25,
-      };
-      
-      setResult(mockResult);
-      setIsAnalyzing(false);
+
+    try {
+      // Convert to base64 for storage
+      const imageBase64 = await fileToBase64(selectedFile);
+
+      if (isPremium) {
+        // Premium users get advanced pathology analysis
+        const advancedResult = await analyzeAdvanced(selectedFile);
+        const resultWithType: AdvancedResult = {
+          type: "advanced",
+          pathology: advancedResult.pathology,
+          confidence: advancedResult.confidence,
+        };
+        setResult(resultWithType);
+
+        // Save to history
+        await addToHistory(
+          imageBase64,
+          "advanced",
+          advancedResult.pathology,
+          advancedResult.confidence,
+          advancedResult.pathology
+        );
+      } else {
+        // Free users get basic benign/malignant analysis
+        const basicResult = await analyzeBasic(selectedFile);
+        const resultWithType: BasicResult = {
+          type: "basic",
+          diagnosis: basicResult.diagnosis,
+          confidence: basicResult.confidence,
+        };
+        setResult(resultWithType);
+
+        // Save to history
+        await addToHistory(
+          imageBase64,
+          "basic",
+          basicResult.diagnosis,
+          basicResult.confidence
+        );
+      }
+
       toast.success("Analyse terminée");
-    }, 2500);
+    } catch (error) {
+      console.error("Analysis error:", error);
+      toast.error("Erreur lors de l'analyse");
+    } finally {
+      setIsAnalyzing(false);
+    }
   };
+
+  const handleNewAnalysis = () => {
+    if (imagePreviewUrl) {
+      URL.revokeObjectURL(imagePreviewUrl);
+    }
+    setSelectedFile(null);
+    setImagePreviewUrl(null);
+    setResult(null);
+  };
+
+  const handleSignOut = async () => {
+    await signOut();
+    toast.success("Déconnexion réussie");
+  };
+
+  // Cleanup preview URL on unmount
+  useEffect(() => {
+    return () => {
+      if (imagePreviewUrl) {
+        URL.revokeObjectURL(imagePreviewUrl);
+      }
+    };
+  }, [imagePreviewUrl]);
 
   return (
     <div className="min-h-screen relative">
       {/* Background Gradient */}
-      <div className="fixed inset-0 z-0 bg-gradient-to-br from-primary/10 via-background to-accent/10">
-      </div>
+      <div className="fixed inset-0 z-0 bg-gradient-to-br from-primary/10 via-background to-accent/10" />
 
-      {/* Header */}
       {/* Header */}
       <header className="relative z-10 border-b border-border/50 bg-card/80 backdrop-blur-md">
         <div className="container mx-auto px-4 py-6 flex items-center justify-between">
@@ -57,19 +150,39 @@ const Index = () => {
               Détection assistée par intelligence artificielle
             </p>
           </div>
-          <div className="flex gap-2">
-            <Button asChild variant="outline" size="sm">
-              <Link to="/login">
-                <LogIn className="w-4 h-4 mr-2" />
-                Se connecter
-              </Link>
-            </Button>
-            <Button asChild size="sm">
-              <Link to="/signup">
-                <UserPlus className="w-4 h-4 mr-2" />
-                S'inscrire
-              </Link>
-            </Button>
+          <div className="flex items-center gap-3">
+            {user ? (
+              <>
+                {isPremium && (
+                  <Badge className="bg-primary text-primary-foreground">
+                    <Crown className="w-3 h-3 mr-1" />
+                    Premium
+                  </Badge>
+                )}
+                <span className="text-sm text-muted-foreground hidden sm:inline">
+                  {profile?.email || user.email}
+                </span>
+                <Button variant="outline" size="sm" onClick={handleSignOut}>
+                  <LogOut className="w-4 h-4 mr-2" />
+                  Déconnexion
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button asChild variant="outline" size="sm">
+                  <Link to="/login">
+                    <LogIn className="w-4 h-4 mr-2" />
+                    Se connecter
+                  </Link>
+                </Button>
+                <Button asChild size="sm">
+                  <Link to="/signup">
+                    <UserPlus className="w-4 h-4 mr-2" />
+                    S'inscrire
+                  </Link>
+                </Button>
+              </>
+            )}
           </div>
         </div>
       </header>
@@ -77,6 +190,40 @@ const Index = () => {
       {/* Main Content */}
       <main className="relative z-10 container mx-auto px-4 py-12 space-y-8">
         <div className="max-w-4xl mx-auto space-y-8">
+          {/* Analysis Limit Warning */}
+          {!user && !authLoading && (
+            <div className="bg-warning/10 border border-warning/30 rounded-lg p-4 flex items-start gap-3">
+              <AlertTriangle className="w-5 h-5 text-warning flex-shrink-0 mt-0.5" />
+              <div>
+                <p className="font-medium text-foreground">Mode limité</p>
+                <p className="text-sm text-muted-foreground">
+                  {canAnalyze
+                    ? `Il vous reste ${remainingAnalyses} analyse${remainingAnalyses > 1 ? "s" : ""} gratuite${remainingAnalyses > 1 ? "s" : ""}. `
+                    : "Vous avez atteint la limite de 3 analyses gratuites. "}
+                  <Link to="/signup" className="text-primary hover:underline">
+                    Inscrivez-vous
+                  </Link>{" "}
+                  pour des analyses illimitées.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* Premium Benefits Banner for logged non-premium users */}
+          {user && !isPremium && (
+            <div className="bg-primary/10 border border-primary/30 rounded-lg p-4 flex items-start gap-3">
+              <Crown className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
+              <div>
+                <p className="font-medium text-foreground">Passez en Premium</p>
+                <p className="text-sm text-muted-foreground">
+                  Accédez au modèle avancé capable d'identifier 9 pathologies
+                  différentes : mélanome, carcinome basocellulaire, kératose
+                  actinique, et plus encore.
+                </p>
+              </div>
+            </div>
+          )}
+
           {/* Upload Section */}
           <section className="space-y-4">
             <div className="text-center space-y-2">
@@ -99,9 +246,10 @@ const Index = () => {
                 onClick={handleAnalyze}
                 size="lg"
                 className="bg-primary hover:bg-primary/90 text-primary-foreground font-medium px-8"
+                disabled={!canAnalyze}
               >
                 <Sparkles className="w-5 h-5 mr-2" />
-                Analyser l'image
+                {isPremium ? "Analyse Premium" : "Analyser l'image"}
               </Button>
             </div>
           )}
@@ -113,10 +261,7 @@ const Index = () => {
               {result && (
                 <div className="flex justify-center">
                   <Button
-                    onClick={() => {
-                      setSelectedFile(null);
-                      setResult(null);
-                    }}
+                    onClick={handleNewAnalysis}
                     variant="outline"
                     size="lg"
                   >
@@ -146,9 +291,7 @@ const Index = () => {
                 <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto">
                   <span className="text-2xl">🤖</span>
                 </div>
-                <h3 className="font-semibold text-foreground">
-                  2. Analyse IA
-                </h3>
+                <h3 className="font-semibold text-foreground">2. Analyse IA</h3>
                 <p className="text-sm text-muted-foreground">
                   Notre algorithme analyse les caractéristiques de l'image
                 </p>
@@ -157,9 +300,7 @@ const Index = () => {
                 <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto">
                   <span className="text-2xl">📊</span>
                 </div>
-                <h3 className="font-semibold text-foreground">
-                  3. Résultats
-                </h3>
+                <h3 className="font-semibold text-foreground">3. Résultats</h3>
                 <p className="text-sm text-muted-foreground">
                   Obtenez un diagnostic préliminaire en quelques secondes
                 </p>
@@ -167,6 +308,17 @@ const Index = () => {
             </section>
           )}
         </div>
+
+        {/* History Section */}
+        {!historyLoading && history.length > 0 && (
+          <div className="max-w-6xl mx-auto mt-16">
+            <AnalysisHistory
+              history={history}
+              isPremium={isPremium}
+              onClear={user ? clearHistory : undefined}
+            />
+          </div>
+        )}
       </main>
 
       {/* Footer */}
