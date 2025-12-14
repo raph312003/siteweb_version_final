@@ -42,8 +42,11 @@ All colors MUST be HSL.
     --upload-zone: 210 30% 96%;
     --upload-border: 210 50% 85%;
     --success: 158 64% 52%;
+    --success-foreground: 0 0% 100%;
     --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 100%;
     --danger: 0 84% 60%;
+    --danger-foreground: 0 0% 100%;
 
     --sidebar-background: 0 0% 98%;
 
