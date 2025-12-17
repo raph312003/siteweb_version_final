@@ -65,6 +65,26 @@ export const AnalysisHistory = ({
           const isAdvanced = record.result_type === "advanced";
           const percentage = Math.round(record.confidence * 100);
 
+          // Détermination du type pour les pathologies avancées
+          const malignantPathologies = [
+            "melanoma",
+            "basal cell carcinoma",
+            "squamous cell carcinoma",
+            "actinic keratosis"
+          ];
+          const benignPathologies = [
+            "nevus",
+            "dermatofibroma",
+            "pigmented benign keratosis",
+            "seborrheic keratosis",
+            "vascular lesion"
+          ];
+          let advancedType: "benign" | "malignant" | undefined = undefined;
+          if (isAdvanced && record.pathology) {
+            if (malignantPathologies.includes(record.pathology)) advancedType = "malignant";
+            else if (benignPathologies.includes(record.pathology)) advancedType = "benign";
+          }
+
           return (
             <Card key={record.id} className="overflow-hidden">
               <div className="aspect-square relative">
@@ -73,12 +93,22 @@ export const AnalysisHistory = ({
                   alt="Analyse"
                   className="w-full h-full object-cover"
                 />
-                <div className="absolute top-2 right-2">
-                  {isAdvanced ? (
-                    <Badge className="bg-primary/90 text-primary-foreground">
-                      Premium
+                <div className="absolute top-2 right-2 flex gap-1">
+                  {isAdvanced && (
+                    <Badge className="bg-primary/90 text-primary-foreground">Premium</Badge>
+                  )}
+                  {isAdvanced && advancedType && (
+                    <Badge
+                      className={cn(
+                        advancedType === "benign"
+                          ? "bg-success/90 text-success-foreground"
+                          : "bg-danger/90 text-danger-foreground"
+                      )}
+                    >
+                      {advancedType === "benign" ? "Bénin" : "Malin"}
                     </Badge>
-                  ) : (
+                  )}
+                  {!isAdvanced && (
                     <Badge
                       className={cn(
                         isBenign

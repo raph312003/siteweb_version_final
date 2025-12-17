@@ -75,11 +75,18 @@ const Index = () => {
         };
         setResult(resultWithType);
 
-        // Save to history
+        // Save to history (log les valeurs pour debug)
+        console.log("addToHistory premium:", {
+          imageBase64,
+          resultType: "advanced",
+          diagnosis: advancedResult.pathology,
+          confidence: advancedResult.confidence,
+          pathology: advancedResult.pathology
+        });
         await addToHistory(
           imageBase64,
           "advanced",
-          advancedResult.pathology,
+          advancedResult.pathology || "unknown",
           advancedResult.confidence,
           advancedResult.pathology
         );

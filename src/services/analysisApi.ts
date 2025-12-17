@@ -10,10 +10,10 @@
 // =====================================================
 
 // URL de ton API pour le modèle basique (bénin/malin)
-const BASIC_MODEL_API_URL = "https://ton-api.com/predict/basic";
+const BASIC_MODEL_API_URL = "http://localhost:8000/analyze/";
 
 // URL de ton API pour le modèle avancé (pathologies détaillées)
-const ADVANCED_MODEL_API_URL = "https://ton-api.com/predict/advanced";
+const ADVANCED_MODEL_API_URL = "http://localhost:8000/analyze/advanced";
 
 // =====================================================
 // TYPES
@@ -51,42 +51,25 @@ export interface AdvancedAnalysisResult {
  * @returns BasicAnalysisResult
  */
 export const analyzeBasic = async (imageFile: File): Promise<BasicAnalysisResult> => {
-  // =====================================================
-  // TODO: Remplace ce code par l'appel à ton API
-  // =====================================================
-  
-  // Exemple d'implémentation (à décommenter et adapter):
-  /*
-  const formData = new FormData();
-  formData.append("image", imageFile);
-  
-  const response = await fetch(BASIC_MODEL_API_URL, {
-    method: "POST",
-    body: formData,
-    // headers: { "Authorization": "Bearer TON_API_KEY" }
-  });
-  
-  if (!response.ok) {
-    throw new Error("Erreur lors de l'analyse");
-  }
-  
-  const data = await response.json();
-  return {
-    diagnosis: data.prediction, // "benign" ou "malignant"
-    confidence: data.confidence, // 0 à 1
+    const formData = new FormData();
+    formData.append("file", imageFile); // même clé que ton backend FastAPI
+
+    const response = await fetch(BASIC_MODEL_API_URL, {
+      method: "POST",
+      body: formData,
+    });
+
+    if (!response.ok) {
+      throw new Error("Erreur lors de l'analyse");
+    }
+
+    const data = await response.json();
+
+    return {
+      diagnosis: data.diagnosis,
+      confidence: data.confidence,
+    };
   };
-  */
-  
-  // Simulation temporaire (à supprimer quand ton API est prête)
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve({
-        diagnosis: Math.random() > 0.7 ? "malignant" : "benign",
-        confidence: 0.7 + Math.random() * 0.25,
-      });
-    }, 2000);
-  });
-};
 
 /**
  * Analyse avancée - Modèle Premium
@@ -96,53 +79,23 @@ export const analyzeBasic = async (imageFile: File): Promise<BasicAnalysisResult
  * @returns AdvancedAnalysisResult
  */
 export const analyzeAdvanced = async (imageFile: File): Promise<AdvancedAnalysisResult> => {
-  // =====================================================
-  // TODO: Remplace ce code par l'appel à ton API
-  // =====================================================
-  
-  // Exemple d'implémentation (à décommenter et adapter):
-  /*
   const formData = new FormData();
-  formData.append("image", imageFile);
-  
+  formData.append("file", imageFile); // même clé que ton backend FastAPI
+
   const response = await fetch(ADVANCED_MODEL_API_URL, {
     method: "POST",
     body: formData,
-    // headers: { "Authorization": "Bearer TON_API_KEY" }
   });
-  
+
   if (!response.ok) {
     throw new Error("Erreur lors de l'analyse");
   }
-  
+
   const data = await response.json();
   return {
     pathology: data.pathology,
     confidence: data.confidence,
   };
-  */
-  
-  // Simulation temporaire (à supprimer quand ton API est prête)
-  const pathologies = [
-    "actinic keratosis",
-    "basal cell carcinoma",
-    "dermatofibroma",
-    "melanoma",
-    "nevus",
-    "pigmented benign keratosis",
-    "seborrheic keratosis",
-    "squamous cell carcinoma",
-    "vascular lesion",
-  ];
-  
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve({
-        pathology: pathologies[Math.floor(Math.random() * pathologies.length)],
-        confidence: 0.7 + Math.random() * 0.25,
-      });
-    }, 2000);
-  });
 };
 
 /**
